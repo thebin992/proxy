@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FF Proxy Store - Hack OB54</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Arial,sans-serif; }
+body { background:#0d1117; color:#fff; min-height:100vh; }
+header { background:#111827; display:flex; justify-content:space-between; align-items:center; padding:15px 5%; position:sticky; top:0; z-index:100; border-bottom:2px solid #00d4ff44; flex-wrap:wrap; gap:10px; }
+.logo { font-size:26px; font-weight:bold; color:#00d4ff; }
+.logo span { color:#ff6b6b; }
+nav a { color:#aaa; text-decoration:none; margin-left:20px; transition:.3s; cursor:pointer; }
+nav a:hover { color:#00d4ff; }
+nav a:last-child { color:#00d4ff; }
+.hero { min-height:80vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:40px 20px; background:radial-gradient(ellipse at center,#0f1f2f 0%,#0d1117 70%); }
+.hero h1 { font-size:50px; color:#00d4ff; text-shadow:0 0 40px #00d4ff44; }
+.hero h1 small { display:block; font-size:20px; color:#ff6b6b; margin-top:8px; text-shadow:0 0 20px #ff6b6b44; }
+.hero p { margin:20px 0; color:#ccc; font-size:18px; }
+.btn { display:inline-block; padding:14px 35px; background:#00d4ff; color:#000; border-radius:10px; font-weight:bold; text-decoration:none; transition:.3s; border:2px solid #00d4ff; cursor:pointer; }
+.btn:hover { transform:scale(1.05); box-shadow:0 0 40px #00d4ff66; }
+section { padding:60px 5%; }
+h2 { text-align:center; font-size:34px; color:#00d4ff; text-shadow:0 0 20px #00d4ff33; margin-bottom:30px; }
+.price-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:30px; max-width:1000px; margin:0 auto; }
+.card { background:#161b22; border:1px solid #00d4ff44; border-radius:15px; padding:30px 25px; width:260px; text-align:center; transition:.3s; position:relative; }
+.card:hover { transform:translateY(-10px); border-color:#00d4ff; box-shadow:0 0 50px #00d4ff22; }
+.card.hot { border-color:#ff6b6b; box-shadow:0 0 30px #ff6b6b33; }
+.card.hot::before { content:'🔥 HOT'; position:absolute; top:-12px; right:20px; background:#ff6b6b; padding:4px 16px; border-radius:20px; font-size:12px; font-weight:bold; color:#000; }
+.card h3 { color:#00d4ff; font-size:22px; }
+.card .price { font-size:32px; margin:15px 0; color:#00d4ff; font-weight:bold; }
+.card .price span { font-size:16px; color:#888; }
+.card ul { list-style:none; margin:15px 0; color:#aaa; font-size:14px; }
+.card ul li { padding:5px 0; border-bottom:1px solid #222; }
+.card ul li:last-child { border:none; }
+.btn-buy { padding:12px; border:none; border-radius:8px; background:#00d4ff; color:#000; font-weight:bold; cursor:pointer; transition:.3s; width:100%; font-size:15px; }
+.btn-buy:hover { background:#00b3d6; box-shadow:0 0 30px #00d4ff66; transform:scale(1.02); }
+.steps { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; max-width:900px; margin:0 auto; }
+.step { background:#161b22; padding:25px; border-radius:15px; width:200px; text-align:center; border:1px solid #333; }
+.step .num { font-size:40px; font-weight:bold; color:#00d4ff; }
+.step p { color:#aaa; margin-top:10px; }
+.contact-info { display:flex; flex-wrap:wrap; justify-content:center; gap:30px; max-width:800px; margin:0 auto; }
+.contact-info div { background:#161b22; padding:18px 30px; border-radius:15px; border:1px solid #333; }
+.contact-info div p { color:#00d4ff; font-size:17px; }
+.modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); justify-content:center; align-items:center; z-index:9999; }
+.modal-overlay.active { display:flex; }
+.
+auth-container { background:#1e1e1e; padding:30px; border-radius:12px; width:90%; max-width:400px; position:relative; box-shadow:0 4px 40px rgba(0,0,0,0.8); border:1px solid #00d4ff44; max-height:90vh; overflow-y:auto; }
+.auth-container .close-btn { position:absolute; top:10px; right:18px; font-size:30px; cursor:pointer; color:#888; transition:.3s; }
+.auth-container .close-btn:hover { color:#ff6b6b; transform:rotate(90deg); }
+.auth-container h2 { text-align:center; margin-bottom:20px; color:#00d4ff; text-shadow:0 0 20px #00d4ff33; }
+.auth-container .form-group { margin-bottom:15px; }
+.auth-container .form-group label { display:block; margin-bottom:5px; font-size:14px; color:#ccc; }
+.auth-container .form-group input, .auth-container .form-group select { width:100%; padding:11px 14px; border-radius:6px; border:1px solid #333; background:#2d2d2d; color:#fff; outline:none; font-size:15px; }
+.auth-container .form-group input:focus, .auth-container .form-group select:focus { border-color:#00d4ff; box-shadow:0 0 15px #00d4ff22; }
+.auth-container .btn-submit { width:100%; padding:12px; border:none; border-radius:6px; background:#00d4ff; color:#000; font-weight:bold; font-size:16px; cursor:pointer; transition:.2s; margin-top:10px; }
+.auth-container .btn-submit:hover { background:#00b3d6; box-shadow:0 0 30px #00d4ff55; }
+.auth-container .toggle-text { text-align:center; margin-top:15px; font-size:14px; color:#aaa; }
+.auth-container .toggle-text span { color:#00d4ff; cursor:pointer; font-weight:bold; }
+.auth-container .auth-msg { text-align:center; margin-top:12px; font-weight:bold; min-height:24px; }
+.auth-container .note { text-align:center; color:#555; font-size:11px; margin-top:15px; }
+.key-list { background:#0d1117; padding:10px; border-radius:8px; margin:10px 0; max-height:150px; overflow-y:auto; }
+.key-list p { padding:4px 8px; margin:4px 0; background:#1a1a2a; border-radius:4px; display:flex; justify-content:space-between; font-size:13px; }
+.key-list .del-key { color:#ff6b6b; cursor:pointer; }
+.payment-section { background:#0d1117; padding:40px 5%; border-top:1px solid #00d4ff22; border-bottom:1px solid #00d4ff22; }
+.payment-container { max-width:520px; margin:0 auto; background:#161b22; padding:30px; border-radius:20px; border:1px solid #00d4ff44; text-align:center; }
+.balance { font-size:28px; color:#00d4ff; font-weight:bold; margin:10px 0; }
+.row { display:flex; gap:10px; flex-wrap:wrap; }
+.row select, .row input { flex:1; min-width:120px; padding:12px; border-radius:8px; border:1px solid #333; background:#0d1117; color:#fff; font-size:15px; outline:none; }
+.row select:focus, .row input:focus { border-color:#00d4ff; }
+.bank-logo { display:flex; align-items:center; justify-content:center; gap:15px; margin:10px 0; color:#fff; font-size:16px; }
+.bank-logo span { font-weight:bold; }
+.bank-logo .iet { color:#00d4ff; }
+.bank-logo .napas { color:#ffd43b; cursor:pointer; transition:.3s; }
+.bank-logo .napas:hover { text-shadow:0 0 20px #ffd43b; text-decoration:underline; }
+.transfer-info { background:#0d1117; padding:12px; border-radius:10px; margin:12px 0; text-align:left; }
+.transfer-info p { padding:4px 0; color:#ccc; font-size:13px; border-bottom:1px solid #1a1a2a; display:flex; justify-content:space-between; }
+.transfer-info p:last-child { border:none; }
+.transfer-info p span { color:#00d4ff; font-weight:bold; }
+.btn-qr { background:#ffd43b; color:#000; border:none; padding:12px 20px; border-radius:8px; font-weight:bold; cursor:pointer; transition:.3s; width:100%; font-size:16px; margin:8px 0; }
+.btn-qr:hover { box-shadow:0 0 30px #ffd43b66; transform:scale(1.02); }
+.qr-modal-content { max-width:450px; text-align:center; }
+.qr-modal-content img { max-width:100%; border-radius:12px; margin-top:10px; border:3px solid #00d4ff; }
+.qr-modal-content .bank-detail { color:#aaa; font-size:14px; margin:12px 0; }
+.status { padding:12px; border-radius:8px; margin:12px 0; font-weight:bold; display:none; }
+.status.success { display:block; background:#1a3a2a; color:#51cf66; border:1px solid #51cf66; }
+.status.
+waiting { display:block; background:#1a2a3a; color:#ffd43b; border:1px solid #ffd43b; }
+.status.error { display:block; background:#3a1a1a; color:#ff6b6b; border:1px solid #ff6b6b; }
+.hidden { display:none; }
+.history { margin-top:20px; text-align:left; font-size:13px; color:#666; }
+.history p { padding:5px 0; border-bottom:1px solid #1a1a2a; display:flex; justify-content:space-between; }
+footer { background:#111827; text-align:center; padding:20px; color:#555; border-top:1px solid #1a1a2a; }
+footer a { color:#00d4ff; cursor:pointer; text-decoration:underline; }
+@media(max-width:768px) {
+    header { flex-direction:column; align-items:stretch; text-align:center; }
+    nav { margin-top:10px; }
+    nav a { display:inline-block; margin:5px 12px; font-size:14px; }
+    .hero h1 { font-size:32px; }
+    .hero h1 small { font-size:16px; }
+    .price-grid { flex-direction:column; align-items:center; }
+    .card { width:100%; max-width:320px; }
+    .steps { flex-direction:column; align-items:center; }
+    .step { width:100%; max-width:280px; }
+    .contact-info { flex-direction:column; align-items:center; }
+    .row { flex-direction:column; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">FF<span>Proxy</span>Store</div>
+    <nav>
+        <a href="#home">Trang chủ</a>
+        <a href="#price">Bảng giá</a>
+        <a href="#guide">Hướng dẫn</a>
+        <a href="#contact">Liên hệ</a>
+        <a onclick="openAuth()">🔑 Đăng nhập</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <h1>PROXY HACK FF <small>Premium - Aimbot + Xuyên tường + Antiban</small></h1>
+    <p>Ổn định - An toàn - Hỗ trợ 24/7 - Tự động gia hạn</p>
+    <a href="#price" class="btn">⚡ Mua ngay</a>
+</section>
+
+<section id="price">
+    <h2>📦 Bảng giá</h2>
+    <div class="price-grid">
+        <div class="card">
+            <h3>Gói 7 ngày</h3>
+            <div class="price">50.000đ <span>/ tuần</span></div>
+            <ul><li>✅ Aimbot bụng</li><li>✅ Xuyên tường</li><li>✅Antiban cao</li></ul>
+            <button class="btn-buy" onclick="buyPlan('7ngay', 50000)">Mua ngay</button>
+        </div>
+        <div class="card hot">
+            <h3>Gói 30 ngày</h3>
+            <div class="price">150.000đ <span>/ tháng</span></div>
+            <ul><li>✅ Aimbot bụng</li><li>✅ Xuyên tường</li><li>✅ Antiban VIP</li><li>✅ Dame x2.5</li></ul>
+            <button class="btn-buy" onclick="buyPlan('30ngay', 150000)">🔥 Mua ngay</button>
+        </div>
+        <div class="card">
+            <h3>Vĩnh Viễn</h3>
+            <div class="price">250.000đ <span>/ trọn đời</span></div>
+            <ul><li>✅ Tất cả tính năng</li><li>✅ Cập nhật miễn phí</li><li>✅ Ưu tiên hỗ trợ</li><li>✅ 2 thiết bị</li></ul>
+            <button class="btn-buy" onclick="buyPlan('vinhvien', 250000)">Mua ngay</button>
+        </div>
+    </div>
+</section>
+
+<section id="guide">
+    <h2>📖 Hướng dẫn</h2>
+    <div class="steps">
+        <div class="step"><div class="num">1</div><p>Chọn gói và nhấn Mua ngay</p></div>
+        <div class="step"><div class="num">2</div><p>Thanh toán qua chuyển khoản</p></div>
+        <div class="step"><div class="num">3</div><p>Nhận key và kích hoạt</p></div>
+        <div class="step"><div class="num">4</div><p>Cài đặt và sử dụng ngay</p></div>
+    </div>
+</section>
+
+<!-- ===== NẠP TIỀN ===== -->
+     <button class="btn-qr" onclick="openQRModal()">
+    📷 Xem mã QR thanh toán
+</button>
+
+<div id="qrModal" style="display:none;text-align:center;">
+    <img src="anh"
+         alt="Mã QR thanh toán"
+         style="max-width:350px;width:100%;">
+</div>
+        <div class="transfer-info">
+            <p><span>Ngân hàng:</span> <span id="displayBank">VIETCOM Bank</span></p>
+            <p><span>Số tài khoản:</span> <span>1066456215</span></p>
+            <p><span>Chủ tài khoản:</span> <span>NGUYEN THE BINN</span></p>
+            <p><span>Số tiền:</span> <span id="displayAmount">50.000đ</span></p>
+            <p><span>Nội dung:</span> <span id="displayContent">FFNAP_TEN TAI KHOAN</span></p>
+        </div>
+        
+        <p style="color:#555;font-size:12px;margin-top:10px;">⏳ Sau khi chuyển khoản, nhấn "Xác nhận" để cộng tiền</p>
+        <div class="history">
+            <p style="color:#666;font-weight:bold;">📜 Lịch sử nạp</p>
+            <div id="historyList"></div>
+        </div>
+    </div>
+</section>
+
+<section id="contact">
+    <h2>📞 Liên hệ</h2>
+    <div class="contact-info">
+        <div><p>📱 Zalo: 0876402100</p></div>
+        <div><p>✈️ Telegram: @ntbfluoriteios</p></div>
+        <div><p>📘 Facebook: Nguyễn Binn</p></div>
+    </div>
+</section>
+
+<!-- ===== MODAL AUTH (Đăng nhập / Đăng ký) ===== -->
+<div class="modal-overlay" id="authModal">
+    <div class="auth-container">
+        <span class="close-btn" onclick="closeAuth()">×</span>
+        <div id="loginForm">
+            <h2>🔐 Đăng nhập</h2>
+            <div class="form-group"><label>Tài khoản / Email</label><input id="loginEmail" type="text" placeholder="Nhập tài khoản..."></div>
+            <div class="form-group"><label>Mật khẩu</label><input id="loginPass" type="password" placeholder="Nhập mật khẩu..."></div>
+            <button class="btn-submit" onclick="handleLogin()">Đăng nhập</button>
+            <p class="toggle-text">Chưa có tài khoản? <span onclick="toggleForm()">Đăng ký ngay</span></p>
+        </div>
+        <div id="registerForm" style="display:none;">
+            <h2>📝 Đăng ký</h2>
+            <div class="form-group"><label>Tên tài khoản</label><input id="regUser" type="text" placeholder="Chọn tên..."></div>
+            <div class="form-group"><label>Email</label><input id="regEmail" type="email" placeholder="Nhập email..."></div>
+            <div class="form-group"><label>Mật khẩu</label><input id="regPass" type="password" placeholder="Nhập mật khẩu..."></div>
+            <button class="btn-submit" onclick="handleRegister()">Đăng ký</button>
+            <p class="toggle-text">Đã có tài khoản? <span onclick="toggleForm()">Đăng nhập</span></p>
+        </div>
+        <div id="authMsg" class="auth-msg"></div>
+        <p class="note">🔒 Dữ liệu được mã hóa và bảo mật</p>
+    </div>
+</div>
+
+<!-- ===== MODAL HIỂN THỊ QR (dùng ảnh anhck.png.jpg) ===== -->
+<div class="modal-overlay" id="qrModal" style="display:none;">
+    <div class="auth-container qr-modal-content">
+        <span class="close-btn" onclick="document.getElementById('qrModal').style.display='none'">×</span>
+        <h2 style="color:#00d4ff;">📷 Mã QR chuyển khoản</h2>
+        <img src="anhck.png.jpg" alt="Mã QR thanh toán" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22200%22 height=%22200%22%3E%3Crect fill=%22%23333%22 width=%22200%22 height=%22200%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%23aaa%22 font-size=%2216%22%3EQR Code%3C/text%3E%3C/svg%3E';">
+        <div class="bank-detail">
+            <p>Ngân hàng: <strong style="color:#00d4ff;">vietcom Bank</strong></p>
+            <p>Số TK: <strong style="color:#ffd43b;">1066456215</strong></p>
+            <p>Chủ TK: <strong style="color:#fff;">NGUYEN THE BINN</strong></p>
+        </div>
+        <button class="btn" onclick="document.getElementById('qrModal').style.display='none'" style="margin-top:15px;">Đóng</button>
+    </div>
+</div>
+
+<!-- ===== MODAL ADMIN (Quản lý key) ===== -->
+<div class="modal-overlay" id="adminModal" style="display:none;">
+    <div class="auth-container" style="max-width:500px;">
+        <span class="close-btn" onclick="closeAdmin()">×</span>
+        <h2 style="color:#ffd43b;">🔧 Quản lý Key</h2>
+        <div id="adminLogin" style="display:block;">
+            <div class="form-group"><label>Mật khẩu Admin</label><input id="adminPass" type="password" placeholder="Nhập mật khẩu admin..."></div>
+            <button class="btn-submit" onclick="adminLogin()">Đăng nhập Admin</button>
+            <div id="adminMsg" class="auth-msg" style="color:#ff6b6b;"></div>
+        </div>
+        <div id="adminPanel" style="display:none;">
+            <div class="form-group">
+                <label>Chọn gói</label>
+                <select id="adminPackage">
+                    <option value="7ngay">Gói 7 ngày</option>
+                    <option value="30ngay">Gói 30 ngày</option>
+                    <option value="vinhvien">Vĩnh Viễn</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Nhập key (mỗi key cách nhau bằng dấu phẩy hoặc xuống dòng)</label>
+                <textarea id="adminKeysInput" rows="3" style="width:100%;padding:10px;border-radius:6px;border:1px solid #333;background:#2d2d2d;color:#fff;font-size:14px;" placeholder="KEY1, KEY2, KEY3"></textarea>
+            </div>
+            <button class="btn-submit" onclick="addKeys()" style="background:#ffd43b;color:#000;">➕ Thêm key</button>
+            <hr style="border-color:#333;margin:15px 0;">
+            <div id="keyListContainer">
+                <p style="color:#aaa;">Danh sách key hiện có:</p>
+                <div id="keyListDisplay" class="key-list"></div>
+            </div>
+            <button class="btn-submit" onclick="adminLogout()" style="background:#ff6b6b;color:#fff;margin-top:10px;">🚪 Đăng xuất Admin</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL HIỂN THỊ KEY SAU KHI MUA ===== -->
+<div class="modal-overlay" id="keyModal" style="display:none;">
+    <div class="auth-container" style="max-width:450px;text-align:center;">
+        <span class="close-btn" onclick="document.getElementById('keyModal').style.display='none'">×</span>
+        <h2 style="color:#51cf66;">🎉 Mua thành công!</h2>
+        <p style="color:#ccc;margin:10px 0;">Key của bạn:</p>
+        <div style="background:#0d1117;padding:15px;border-radius:8px;font-size:22px;font-weight:bold;color:#00d4ff;word-break:break-all;" id="keyDisplay">KEY123</div>
+        <p style="color:#aaa;font-size:13px;margin:15px 0;">Hướng dẫn: Nhập key vào phần kích hoạt trong ứng dụng Free Fire.</p>
+        <button class="btn" onclick="document.getElementById('keyModal').style.display='none'" style="margin-top:10px;">Đóng</button>
+    </div>
+</div>
+
+<footer>
+    © 2026 FF Proxy Store - <a onclick="openAdmin()">Quản trị</a>
+</footer>
+
+<script>
+// ============================================================
+// 1. AUTH (Đăng nhập / Đăng ký)
+// ============================================================
+function openAuth() {
+    document.getElementById('authModal').classList.add('active');
+    document.getElementById('authMsg').innerText = '';
+}
+function closeAuth() {
+    document.getElementById('authModal').classList.remove('active');
+    document.getElementById('authMsg').innerText = '';
+}
+function toggleForm() {
+    const login = document.getElementById('loginForm');
+    const reg = document.getElementById('registerForm');
+    const msg = document.getElementById('authMsg');
+    msg.innerText = '';
+    if (login.style.display === 'none') {
+        login.style.display = 'block';
+        reg.style.display = 'none';
+    } else {
+        login.style.
+        display = 'none';
+        reg.style.display = 'block';
+    }
+}
+function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    const msg = document.getElementById('authMsg');
+    if (!email || !pass) { msg.style.color='#ff6b6b'; msg.innerText='⚠️ Vui lòng nhập đầy đủ!'; return; }
+    localStorage.setItem('ff_user', email);
+    document.querySelector('nav a:last-child').textContent = '👤 ' + email;
+    msg.style.color='#51cf66'; msg.innerText='✅ Đăng nhập thành công!';
+    const order = JSON.parse(localStorage.getItem('ff_order') || '{}');
+    if (order.plan) {
+        setTimeout(() => { closeAuth(); processOrder(order.plan, order.price); }, 800);
+    } else {
+        setTimeout(closeAuth, 1200);
+    }
+}
+function handleRegister() {
+    const user = document.getElementById('regUser').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const pass = document.getElementById('regPass').value.trim();
+    const msg = document.getElementById('authMsg');
+    if (!user || !email || !pass) { msg.style.color='#ff6b6b'; msg.innerText='⚠️ Vui lòng nhập đủ!'; return; }
+    if (!email.includes('@')) { msg.style.color='#ff6b6b'; msg.innerText='⚠️ Email không hợp lệ!'; return; }
+    msg.style.color='#51cf66'; msg.innerText='✅ Đăng ký thành công! Chuyển sang đăng nhập...';
+    setTimeout(() => {
+        toggleForm();
+        document.getElementById('loginEmail').value = user;
+        msg.innerText = '✅ Vui lòng đăng nhập!';
+    }, 1500);
+}
+// ============================================================
+// 2. MUA HÀNG + PHÂN PHỐI KEY
+// ============================================================
+function buyPlan(plan, price) {
+    const user = localStorage.getItem('ff_user');
+    if (!user) {
+        localStorage.setItem('ff_order', JSON.stringify({ plan, price, time: Date.now() }));
+        alert('⚠️ Vui lòng đăng nhập để mua hàng.');
+        openAuth();
+        return;
+    }
+    processOrder(plan, price);
+}
+function processOrder(plan, price) {
+    const keys = JSON.parse(localStorage.getItem('ff_keys') || '{"7ngay":[],"30ngay":[],"vinhvien":[]}');
+    if (!keys[plan] || keys[plan].length === 0) {
+        alert('❌ Hiện tại đã hết key cho gói này. Vui lòng liên hệ Admin để được hỗ trợ.');
+        localStorage.removeItem('ff_order');
+        return;
+    }
+    const key = keys[plan].shift();
+    localStorage.setItem('ff_keys', JSON.stringify(keys));
+    const history = JSON.parse(localStorage.getItem('ff_purchase_history') || '[]');
+    history.unshift({ plan, price, key, time: new Date().toLocaleString(), user: localStorage.getItem('ff_user') });
+    localStorage.setItem('ff_purchase_history', JSON.stringify(history));
+    document.getElementById('keyDisplay').textContent = key;
+    document.getElementById('keyModal').style.display = 'flex';
+    localStorage.removeItem('ff_order');
+}
+// ============================================================
+// 3. ADMIN - QUẢN LÝ KEY
+// ============================================================
+const ADMIN_PASSWORD = 'admin123';
+function openAdmin() {
+    document.getElementById('adminModal').style.display = 'flex';
+    document.getElementById('adminLogin').style.display = 'block';
+    document.getElementById('adminPanel').style.display = 'none';
+    document.getElementById('adminMsg').innerText = '';
+    document.getElementById('adminPass').value = '';
+    renderKeyList();
+}
+function closeAdmin() {
+    document.getElementById('adminModal').style.display = 'none';
+}
+function adminLogin() {
+    const pass = document.getElementById('adminPass').value.trim();
+    if (pass === ADMIN_PASSWORD) {
+        document.getElementById('adminLogin').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        document.getElementById('adminMsg').innerText = '';
+        renderKeyList();
+    } else {
+        document.getElementById('adminMsg').innerText = '⚠️ Mật khẩu không đúng!';
+    }
+}
+function adminLogout() {
+    document.
+    getElementById('adminLogin').style.display = 'block';
+    document.getElementById('adminPanel').style.display = 'none';
+    document.getElementById('adminPass').value = '';
+    document.getElementById('adminMsg').innerText = '';
+}
+function addKeys() {
+    const pkg = document.getElementById('adminPackage').value;
+    const input = document.getElementById('adminKeysInput').value;
+    const keys = input.split(/[,\n]/).map(s => s.trim()).filter(s => s.length > 0);
+    if (keys.length === 0) { alert('⚠️ Vui lòng nhập ít nhất một key.'); return; }
+    const allKeys = JSON.parse(localStorage.getItem('ff_keys') || '{"7ngay":[],"30ngay":[],"vinhvien":[]}');
+    if (!allKeys[pkg]) allKeys[pkg] = [];
+    allKeys[pkg] = allKeys[pkg].concat(keys);
+    localStorage.setItem('ff_keys', JSON.stringify(allKeys));
+    document.getElementById('adminKeysInput').value = '';
+    renderKeyList();
+    alert('✅ Đã thêm ' + keys.length + ' key vào gói ' + pkg);
+}
+function renderKeyList() {
+    const allKeys = JSON.parse(localStorage.getItem('ff_keys') || '{"7ngay":[],"30ngay":[],"vinhvien":[]}');
+    const pkg = document.getElementById('adminPackage') ? document.getElementById('adminPackage').value : '7ngay';
+    const list = allKeys[pkg] || [];
+    const container = document.getElementById('keyListDisplay');
+    if (list.length === 0) {
+        container.innerHTML = '<p style="color:#555;font-style:italic;">Chưa có key nào</p>';
+        return;
+    }
+    container.innerHTML = list.map((k, idx) => 
+        `<p><span>${k}</span> <span class="del-key" onclick="deleteKey('${pkg}', ${idx})">🗑️ Xóa</span></p>`
+    ).join('');
+}
+function deleteKey(pkg, idx) {
+    if (!confirm('Xóa key này?')) return;
+    const allKeys = JSON.parse(localStorage.getItem('ff_keys') || '{"7ngay":[],"30ngay":[],"vinhvien":[]}');
+    allKeys[pkg].splice(idx, 1);
+    localStorage.setItem('ff_keys', JSON.stringify(allKeys));
+    renderKeyList();
+}
+document.addEventListener('DOMContentLoaded', function() {
+    const pkgSelect = document.getElementById('adminPackage');
+    if (pkgSelect) {
+        pkgSelect.addEventListener('change', renderKeyList);
+    }
+});
+// ============================================================
+// 4. NẠP TIỀN - QR TĨNH
+// ============================================================
+const STORAGE_KEY = 'ff_wallet';
+const HISTORY_KEY = 'ff_history';
+function getBalance() {
+    const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"balance":0}');
+    return data.balance || 0;
+}
+function setBalance(amount) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ balance: amount }));
+    document.getElementById('balanceDisplay').textContent = '💰 ' + amount.toLocaleString() + 'đ';
+}
+function addHistory(type, amount, status, content) {
+    const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    list.unshift({ type, amount, status, content, time: new Date().toLocaleString() });
+    if (list.length > 20) list.pop();
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+    renderHistory();
+}
+function renderHistory() {
+    const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    const el = document.getElementById('historyList');
+    if (!list.length) { el.innerHTML = '<p style="color:#444;font-style:italic;">Chưa có giao dịch</p>'; return; }
+    el.innerHTML = list.slice(0,5).map(item =>
+        `<p style="color:${item.status==='success'?'#51cf66':'#ff6b6b'};">
+            <span>${item.type==='nap'?'⬆ Nạp':'⬇ Mua'} ${item.amount.toLocaleString()}đ ${item.status==='success'?'✅':'⏳'}</span>
+            <span style="color:#555;font-size:11px;">${item.time}</span>
+        </p>`
+    ).join('');
+}
+function openQRModal() {
+    const amount = parseInt(document.getElementById('amountInput').value) || 0;
+    const bank = document.getElementById('bankSelect').value;
+    const bankNames = { 'MB':'MB Bank','VCB':'Vietcombank','BIDV':'BIDV','ACB':'ACB','VPB':'VPBank','TPB':'TPBank','STB':'Sacombank' };
+    document.getElementById('displayBank').textContent = bankNames[bank] || bank;
+    document.
+    getElementById('displayAmount').textContent = amount.toLocaleString() + 'đ';
+    const code = 'FF_NAP_' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2,5).toUpperCase();
+    document.getElementById('displayContent').textContent = code;
+    const trans = { code, amount, bank, time: Date.now(), status: 'waiting' };
+    localStorage.setItem('ff_pending', JSON.stringify(trans));
+    document.getElementById('qrModal').style.display = 'flex';
+    const statusEl = document.getElementById('statusMsg');
+    statusEl.className = 'status waiting';
+    statusEl.textContent = '⏳ Vui lòng quét mã QR và chuyển khoản. Sau đó nhấn "Xác nhận".';
+    addHistory('nap', amount, 'pending', code);
+}
+function checkPayment() {
+    const statusEl = document.getElementById('statusMsg');
+    const pending = JSON.parse(localStorage.getItem('ff_pending') || '{}');
+    if (!pending.amount) {
+        statusEl.className = 'status error';
+        statusEl.textContent = '❌ Không có giao dịch đang chờ. Vui lòng tạo mã QR trước.';
+        return;
+    }
+    const current = getBalance();
+    const newBalance = current + pending.amount;
+    setBalance(newBalance);
+    statusEl.className = 'status success';
+    statusEl.textContent = '✅ Thanh toán thành công! +' + pending.amount.toLocaleString() + 'đ đã cộng.';
+    addHistory('nap', pending.amount, 'success', pending.code);
+    localStorage.removeItem('ff_pending');
+    document.getElementById('qrModal').style.display = 'none';
+}
+function resetPayment() {
+    document.getElementById('statusMsg').className = 'status';
+    document.getElementById('statusMsg').textContent = '';
+    localStorage.removeItem('ff_pending');
+    document.getElementById('qrModal').style.display = 'none';
+}
+// ============================================================
+// 5. KHỞI TẠO
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    setBalance(getBalance());
+    renderHistory();
+    document.querySelectorAll('nav a[href^="#"]').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) { e.preventDefault(); target.scrollIntoView({ behavior:'smooth' }); }
+        });
+    });
+    const user = localStorage.getItem('ff_user');
+    if (user) document.querySelector('nav a:last-child').textContent = '👤 ' + user;
+    const order = JSON.parse(localStorage.getItem('ff_order') || '{}');
+    if (order.plan) {
+        if (user) {
+            processOrder(order.plan, order.price);
+        } else {
+            setTimeout(openAuth, 500);
+        }
+    }
+    const pending = JSON.parse(localStorage.getItem('ff_pending') || '{}');
+    if (pending.amount) {
+        document.getElementById('displayAmount').textContent = pending.amount.toLocaleString() + 'đ';
+        document.getElementById('displayContent').textContent = pending.code || 'FF_NAP_XXXXX';
+        const statusEl = document.getElementById('statusMsg');
+        statusEl.className = 'status waiting';
+        statusEl.textContent = '⏳ Giao dịch đang chờ xác nhận: ' + pending.amount.toLocaleString() + 'đ';
+    }
+    document.getElementById('authModal').addEventListener('click', function(e) {
+        if (e.target === this) closeAuth();
+    });
+    document.getElementById('qrModal').addEventListener('click', function(e) {
+        if (e.target === this) this.style.display = 'none';
+    });
+    document.getElementById('adminModal').addEventListener('click', function(e) {
+        if (e.target === this) closeAdmin();
+    });
+    document.getElementById('keyModal').addEventListener('click', function(e) {
+        if (e.target === this) this.style.display = 'none';
+    });
+});
+</script>
+</body>
+</html>
